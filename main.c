@@ -69,12 +69,47 @@ void read()
 
 void remove_line(int line)
 {
-    printf("We enterd removeline %d\n", line);
+    // Opens our file for editing, also the temp one
+    FILE *file = fopen("data.txt", "r");
+    FILE *temp = fopen("temp.txt", "w");
+
+    if (file == NULL || temp == NULL)
+    {
+        printf("Error opening file!\n");
+        exit(1);
+    }
+
+    char buffer[256];
+    int current_line = 0;
+
+    // Gets one line of "file", stores it in "buffer" if the input it wants to give is lower than buffer
+    while (fgets(buffer, sizeof(buffer), file) != NULL)
+    {
+        if (current_line != line)
+        {
+            fputs(buffer, temp);
+        }
+
+        current_line++;
+    }
+
+    // Close out of the program
+    fclose(file);
+    fclose(temp);
+
+    // make our naming consistent
+    remove("data.txt");
+    rename("temp.txt", "data.txt");
 }
 
 // argc is the number of aguments, argv is an array of strings
 int main(int argc, char *argv[])
 {
+    /* TODO:
+     * Sorting
+     * Editing a task
+     * Priority?
+     */
     printf("argc is: %d\n", argc);
     for (int i = 1; i < argc; i++)
     {
@@ -93,13 +128,13 @@ int main(int argc, char *argv[])
         {
             read();
         }
-        else if (strcmp(argv[i], "-l") == 0)
+        else if (strcmp(argv[i], "-rl") == 0)
         {
             i++;
             // We see if its even valid.
             if (i >= argc)
             {
-                printf("Justice for -l frfr \n");
+                printf("Justice for -rl frfr \n");
                 exit(1);
             }
             char *endptr;
@@ -108,7 +143,7 @@ int main(int argc, char *argv[])
             // endptr is where it fails, if it works it will be empty.
             if (*endptr != '\0')
             {
-                printf("Justice for -l frfr \n");
+                printf("Justice for -rl frfr \n");
                 exit(1);
             }
             remove_line(remove_input);
