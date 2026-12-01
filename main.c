@@ -3,12 +3,16 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <unistd.h>
+
+// All files aside from the app are stored as so
+// Data = /Users/carl/todo.txt
 
 // Adds a new line with the input given
 void append(char input[])
 {
     // a+ makes it work for both appending and reading
-    FILE *file = fopen("data.txt", "a+");
+    FILE *file = fopen("/Users/carl/todo.txt", "a+");
     if (file == NULL)
     {
         printf("Error opening file!\n");
@@ -31,20 +35,20 @@ void append(char input[])
 // Writes the file if not there, wipes it, if it is.
 void clean()
 {
-    FILE *file = fopen("data.txt", "w");
+    FILE *file = fopen("/Users/carl/todo.txt", "w");
     if (file == NULL)
     {
         printf("Error opening file!\n");
         exit(1);
     }
-    fopen("data.txt", "w");
+    fopen("/Users/carl/todo.txt", "w");
     printf("The file is now blank\n");
 }
 
-void read()
+void read_own()
 {
     printf("This contents of the file are:\n");
-    FILE *file = fopen("data.txt", "r");
+    FILE *file = fopen("/Users/carl/todo.txt", "r");
     if (file == NULL)
     {
         printf("Error opening file!\n");
@@ -71,8 +75,8 @@ void read()
 void remove_line(int line)
 {
     // Opens our file for editing, also the temp one
-    FILE *file = fopen("data.txt", "r");
-    FILE *temp = fopen("temp.txt", "w");
+    FILE *file = fopen("/Users/carl/todo.txt", "r");
+    FILE *temp = fopen("/Users/carl/temp.txt", "w");
 
     if (file == NULL || temp == NULL)
     {
@@ -90,6 +94,22 @@ void remove_line(int line)
         {
             fputs(buffer, temp);
         }
+        else
+        {
+            if (strchr(buffer, '\n') == NULL)
+            {
+                // remove the last character
+                fseek(file, 0, SEEK_END);
+
+                long size = ftell(file);
+
+                if (size > 0)
+                {
+                    ftruncate(fileno(file), size - 1);
+                }
+                break;
+            }
+        }
 
         current_line++;
     }
@@ -99,16 +119,14 @@ void remove_line(int line)
     fclose(temp);
 
     // make our naming consistent
-    remove("data.txt");
-    rename("temp.txt", "data.txt");
+    remove("/Users/carl/todo.txt");
+    rename("/Users/carl/temp.txt", "/Users/carl/todo.txt");
 }
 
 void edit(int line, char input[])
 {
-    printf("Replacing line %d with %s\n", line, input);
-
-    FILE *file = fopen("data.txt", "r");
-    FILE *temp = fopen("temp.txt", "w");
+    FILE *file = fopen("/Users/carl/todo.txt", "r");
+    FILE *temp = fopen("/Users/carl/temp.txt", "w");
 
     if (file == NULL || temp == NULL)
     {
@@ -161,12 +179,12 @@ void edit(int line, char input[])
 
     if (found)
     {
-        remove("data.txt");
-        rename("temp.txt", "data.txt");
+        remove("/Users/carl/todo.txt");
+        rename("/Users/carl/temp.txt", "/Users/carl/todo.txt");
     }
     else
     {
-        remove("temp.txt");
+        remove("/Users/carl/temp.txt");
     }
 }
 
@@ -191,7 +209,7 @@ int main(int argc, char *argv[])
      * Sorting
      * Priority?
      */
-    printf("argc is: %d\n", argc);
+
     for (int i = 1; i < argc; i++)
     {
         // str compare gives 0 if true
@@ -207,7 +225,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(argv[i], "-r") == 0)
         {
-            read();
+            read_own();
         }
         else if (strcmp(argv[i], "-rl") == 0)
         {
