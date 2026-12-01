@@ -186,6 +186,13 @@ void edit(int line, char input[])
     }
 }
 
+void version()
+{
+    printf("You have ttdl (Terminal ToDo List) installed, no idea what version.\n");
+    printf("Thanks for using this, you are a real one.\n");
+    printf("Source = https://github.com/CarlBranderBallhausen/just-for-fun");
+}
+
 int string_to_numer(char input[])
 {
     char *endptr;
@@ -247,6 +254,10 @@ int main(int argc, char *argv[])
             }
             edit(string_to_numer(argv[i]), argv[i + 1]);
             i++;
+        }
+        else if (strcmp(argv[i], "-v") == 0)
+        {
+            version();
         }
     }
     printf("\n");
