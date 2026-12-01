@@ -94,23 +94,6 @@ void remove_line(int line)
         {
             fputs(buffer, temp);
         }
-        else
-        {
-            if (strchr(buffer, '\n') == NULL)
-            {
-                // remove the last character
-                fseek(file, 0, SEEK_END);
-
-                long size = ftell(file);
-
-                if (size > 0)
-                {
-                    ftruncate(fileno(file), size - 1);
-                }
-                break;
-            }
-        }
-
         current_line++;
     }
 
@@ -118,7 +101,22 @@ void remove_line(int line)
     fclose(file);
     fclose(temp);
 
-    // make our naming consistent
+    // Holy spagetti code
+    FILE *temp_2 = fopen("/Users/carl/temp.txt", "r+");
+
+    fseek(temp_2, 0, SEEK_END);
+    long temp_2_size = ftell(temp_2);
+
+    if (temp_2_size > 0)
+    {
+        fseek(temp_2, -1, SEEK_END);
+
+        if (fgetc(temp_2) == '\n')
+        {
+            ftruncate(fileno(temp_2), temp_2_size - 1);
+        }
+    }
+
     remove("/Users/carl/todo.txt");
     rename("/Users/carl/temp.txt", "/Users/carl/todo.txt");
 }
