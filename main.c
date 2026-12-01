@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 // Adds a new line with the input given
 void append(char input[])
@@ -102,12 +103,92 @@ void remove_line(int line)
     rename("temp.txt", "data.txt");
 }
 
+void edit(int line, char input[])
+{
+    printf("Replacing line %d with %s\n", line, input);
+
+    FILE *file = fopen("data.txt", "r");
+    FILE *temp = fopen("temp.txt", "w");
+
+    if (file == NULL || temp == NULL)
+    {
+        printf("Error opening file!\n");
+
+        if (file != NULL)
+            fclose(file);
+
+        if (temp != NULL)
+            fclose(temp);
+
+        exit(1);
+    }
+
+    // initialising values
+    char buffer[256];
+    int current_line = 0;
+    bool found = false;
+
+    while (fgets(buffer, sizeof(buffer), file) != NULL)
+    {
+        if (current_line == line)
+        {
+            fprintf(temp, "%s", input);
+            // Preserve the original line ending
+            // strchr searches a string for a char
+            if (strchr(buffer, '\n') != NULL)
+            {
+                fputc('\n', temp);
+            }
+            found = true;
+        }
+        else
+        {
+            fputs(buffer, temp);
+        }
+
+        current_line++;
+    }
+
+    // Handle outof bounds input
+    // ! revereses a bools value
+    if (!found)
+    {
+        printf("Line %d does not exist!\n", line);
+    }
+
+    fclose(file);
+    fclose(temp);
+
+    if (found)
+    {
+        remove("data.txt");
+        rename("temp.txt", "data.txt");
+    }
+    else
+    {
+        remove("temp.txt");
+    }
+}
+
+int string_to_numer(char input[])
+{
+    char *endptr;
+    int output = strtol(input, &endptr, 10);
+
+    // endptr is where it fails, if it works it will be empty.
+    if (*endptr != '\0')
+    {
+        printf("Failed to validate string to number (This is bad)\n");
+        exit(1);
+    }
+    return output;
+}
+
 // argc is the number of aguments, argv is an array of strings
 int main(int argc, char *argv[])
 {
     /* TODO:
      * Sorting
-     * Editing a task
      * Priority?
      */
     printf("argc is: %d\n", argc);
@@ -134,19 +215,22 @@ int main(int argc, char *argv[])
             // We see if its even valid.
             if (i >= argc)
             {
-                printf("Justice for -rl frfr \n");
+                printf("Please give -rl a input\n");
                 exit(1);
             }
-            char *endptr;
-            int remove_input = strtol(argv[i], &endptr, 10);
-
-            // endptr is where it fails, if it works it will be empty.
-            if (*endptr != '\0')
+            remove_line(string_to_numer(argv[i]));
+        }
+        else if (strcmp(argv[i], "-e") == 0)
+        {
+            i++;
+            // We see if its even valid.
+            if (i >= argc)
             {
-                printf("Justice for -rl frfr \n");
+                printf("Please give -e a input\n");
                 exit(1);
             }
-            remove_line(remove_input);
+            edit(string_to_numer(argv[i]), argv[i + 1]);
+            i++;
         }
     }
     printf("\n");
