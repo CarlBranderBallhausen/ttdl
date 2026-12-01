@@ -1,0 +1,12 @@
+# macOS debug symbols
+*.dSYM/
+
+# Compiled executables
+compiled
+main
+
+# macOS files
+.DS_Store
+
+# VSCode
+.vscode
